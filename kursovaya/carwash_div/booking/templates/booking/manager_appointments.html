@@ -1,0 +1,76 @@
+<link rel="stylesheet" href="/static/css/style.css">
+{% extends 'booking/base.html' %}
+
+{% block title %}Записи клиентов — Автомойка «Див»{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Записи клиентов</h1>
+
+<div class="form-card" style="max-width:400px; margin:0 0 24px; padding:16px;">
+    <form method="get" style="display:flex; gap:10px; align-items:flex-end;">
+        <div class="form-group" style="flex-grow:1; margin:0;">
+            <label>Фильтр по дате</label>
+            <input type="date" name="date" value="{{ filter_date }}">
+        </div>
+        <button type="submit" class="btn btn-primary">Применить</button>
+        {% if filter_date %}
+            <a href="/manager/appointments/" class="btn btn-secondary">Сбросить</a>
+        {% endif %}
+    </form>
+</div>
+
+{% if appointments %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Клиент</th>
+                    <th>Дата и время</th>
+                    <th>Услуги</th>
+                    <th>Итого</th>
+                    <th>Скидка</th>
+                    <th>Промокод</th>
+                    <th>Статус</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for appt in appointments %}
+                    <tr>
+                        <td>{{ appt.id }}</td>
+                        <td>
+                            <strong>{{ appt.client.first_name }} {{ appt.client.last_name }}</strong>
+                            <br><span style="font-size:12px; color:#999;">{{ appt.client.phone }}</span>
+                        </td>
+                        <td>
+                            {{ appt.slot.slot_date|date:"d.m.Y" }}<br>
+                            <span style="color:#999;">{{ appt.slot.slot_time|time:"H:i" }}</span>
+                        </td>
+                        <td>
+                            {% for item in appt.items.all %}
+                                {{ item.service.name }}{% if not forloop.last %}, {% endif %}
+                            {% endfor %}
+                        </td>
+                        <td><strong style="color:#e94560;">{{ appt.total_price }} руб.</strong></td>
+                        <td>
+                            {% if appt.discount_amount > 0 %}
+                                <span style="color:#4caf50;">−{{ appt.discount_amount }} руб.</span>
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                        <td>{{ appt.promo_code.code|default:"—" }}</td>
+                        <td>
+                            <span class="badge badge-{{ appt.status }}">{{ appt.get_status_display }}</span>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="empty-state">
+        <p>Записей не найдено</p>
+    </div>
+{% endif %}
+{% endblock %}

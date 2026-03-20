@@ -1,0 +1,89 @@
+<link rel="stylesheet" href="/static/css/style.css">
+{% extends 'booking/base.html' %}
+
+{% block title %}Промокоды — Автомойка «Див»{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Управление промокодами</h1>
+
+<div class="form-card" style="max-width:700px; margin:0 0 30px;">
+    <h3 style="margin-bottom:16px; font-size:16px; color:#1a1a2e;">Добавить промокод</h3>
+
+    {% if error %}
+        <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+            <div class="form-group">
+                <label>Код <span style="color:#e94560">*</span></label>
+                <input type="text" name="code" placeholder="Например: DIV20" required>
+            </div>
+            <div class="form-group">
+                <label>Скидка, % <span style="color:#e94560">*</span></label>
+                <input type="number" name="discount_percent" step="0.01" min="1" max="100" placeholder="20" required>
+            </div>
+            <div class="form-group">
+                <label>Действует до <span style="color:#e94560">*</span></label>
+                <input type="date" name="valid_until" required>
+            </div>
+            <div class="form-group">
+                <label>Макс. использований</label>
+                <input type="number" name="max_uses" min="1" placeholder="100" value="100">
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Добавить</button>
+    </form>
+</div>
+
+{% if promos %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Код</th>
+                    <th>Скидка</th>
+                    <th>Действует до</th>
+                    <th>Использований</th>
+                    <th>Статус</th>
+                    <th>Удалить</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for promo in promos %}
+                    <tr>
+                        <td><strong>{{ promo.code }}</strong></td>
+                        <td style="color:#e94560; font-weight:700;">{{ promo.discount_percent }}%</td>
+                        <td>{{ promo.valid_until|date:"d.m.Y" }}</td>
+                        <td>{{ promo.used_count }} / {{ promo.max_uses }}</td>
+                        <td>
+                            {% if promo.is_valid %}
+                                <span class="badge badge-confirmed">Активен</span>
+                            {% else %}
+                                <span class="badge badge-cancelled">Недействителен</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form method="post" style="display:inline;">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="delete">
+                                <input type="hidden" name="promo_id" value="{{ promo.id }}">
+                                <button type="submit" class="btn btn-danger btn-sm"
+                                        onclick="return confirm('Удалить промокод {{ promo.code }}?')">
+                                    Удалить
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="empty-state">
+        <p>Промокодов пока нет</p>
+    </div>
+{% endif %}
+{% endblock %}

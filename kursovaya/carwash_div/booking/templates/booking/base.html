@@ -1,0 +1,38 @@
+<link rel="stylesheet" href="/static/css/style.css">
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Автомойка «Див»{% endblock %}</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<header class="navbar">
+    <a href="/services/" class="logo">Автомойка «Див»</a>
+    <nav>
+        {% if user %}
+            {% if user.is_manager %}
+                <a href="/manager/services/">Услуги</a>
+                <a href="/manager/appointments/">Записи</a>
+                <a href="/manager/promos/">Промокоды</a>
+            {% else %}
+                <a href="/services/">Каталог</a>
+                <a href="/booking/">Записаться</a>
+                <a href="/my-appointments/">Мои записи</a>
+            {% endif %}
+            <a href="/logout/">Выйти</a>
+        {% endif %}
+    </nav>
+    {% if user %}
+        <span class="user-info">{{ user.first_name }} {{ user.last_name }} ({{ user.get_role_display }})</span>
+    {% endif %}
+</header>
+
+<div class="container">
+    {% block content %}{% endblock %}
+</div>
+
+</body>
+</html>

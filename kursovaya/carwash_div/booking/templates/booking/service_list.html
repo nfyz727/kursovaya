@@ -1,0 +1,51 @@
+<link rel="stylesheet" href="/static/css/style.css">
+{% extends 'booking/base.html' %}
+
+{% block title %}Услуги — Автомойка «Див»{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Каталог услуг</h1>
+    {% if user %}
+        {% if not is_manager %}
+            <a href="/booking/" class="btn btn-primary">Запись</a>
+        {% endif %}
+    {% endif %}
+</div>
+
+<div class="filter-bar">
+    <a href="/services/" class="{% if not selected_cat %}active{% endif %}">Все</a>
+    {% for cat in categories %}
+        <a href="/services/?category={{ cat.id }}"
+           class="{% if selected_cat == cat.id|stringformat:'s' %}active{% endif %}">
+            {{ cat.name }}
+        </a>
+    {% endfor %}
+</div>
+
+{% if services %}
+    <div class="services-grid">
+        {% for service in services %}
+            <div class="service-card">
+                <div>
+                    {% if service.category %}
+                        <span class="category-badge">{{ service.category.name }}</span>
+                    {% endif %}
+                    <h3>{{ service.name }}</h3>
+                    {% if service.description %}
+                        <p>{{ service.description }}</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <div class="price">{{ service.price }} руб.</div>
+                    <div class="duration"> {{ service.duration_min }} мин.</div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <p>Услуги не найдены</p>
+    </div>
+{% endif %}
+{% endblock %}

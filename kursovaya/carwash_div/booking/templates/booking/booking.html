@@ -1,0 +1,108 @@
+{% extends 'booking/base.html' %}
+
+{% block title %}Запись — Автомойка «Див»{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Оформление записи</h1>
+
+{% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+{% endif %}
+
+<form method="post">
+    {% csrf_token %}
+
+    <input type="hidden" name="date" value="{{ selected_date }}">
+
+    <h3 style="margin-bottom:12px; color:#1a1a2e;">1. Выберите услуги</h3>
+
+    {% for service in services %}
+        <div class="form-check">
+            <input type="checkbox"
+                   name="services"
+                   value="{{ service.id }}"
+                   id="svc_{{ service.id }}"
+                   {% if service.id|stringformat:'s' in selected_services %}checked{% endif %}>
+            <label for="svc_{{ service.id }}">
+                {{ service.name }}
+                {% if service.category %}
+                    <span style="color:#999; font-size:12px;">({{ service.category.name }})</span>
+                {% endif %}
+                — {{ service.duration_min }} мин.
+            </label>
+            <span class="svc-price">{{ service.price }} руб.</span>
+        </div>
+    {% endfor %}
+
+    <button type="submit" name="action" value="recalc" class="btn btn-secondary" style="margin-top:12px;">
+        Пересчитать сумму
+    </button>
+
+    <div class="total-box" style="margin-top:16px;">
+        <div class="label">Сумма за услуги:</div>
+        <div style="font-size:16px; color:#aaa; margin-bottom:6px;">{{ subtotal }} руб.</div>
+        {% if discount > 0 %}
+            <div class="label">Скидка:</div>
+            <div style="font-size:16px; color:#4caf50; margin-bottom:6px;">−{{ discount }} руб.</div>
+        {% endif %}
+        <div class="label">Итого к оплате:</div>
+        <div class="amount">{{ total }} руб.</div>
+    </div>
+
+    <h3 style="margin:24px 0 12px; color:#1a1a2e;">2. Промокод (необязательно)</h3>
+
+    {% if promo_message %}
+        {% if 'применён' in promo_message %}
+            <div class="alert alert-success">{{ promo_message }}</div>
+        {% else %}
+            <div class="alert alert-error">{{ promo_message }}</div>
+        {% endif %}
+    {% endif %}
+
+    <div class="promo-row">
+        <div class="form-group">
+            <label>Введите код</label>
+            <input type="text" name="promo_code" value="{{ promo_code_str }}" placeholder="Например: DIV20">
+        </div>
+        <button type="submit" name="action" value="apply_promo" class="btn btn-secondary">
+            Применить
+        </button>
+    </div>
+
+    <h3 style="margin:24px 0 12px; color:#1a1a2e;">3. Выберите дату</h3>
+
+    <div class="date-selector">
+        {% for d in available_dates %}
+            <button type="submit"
+                    name="date"
+                    value="{{ d|date:'Y-m-d' }}"
+                    class="date-btn {% if selected_date == d|date:'Y-m-d' %}active{% endif %}">
+                {{ d|date:"d.m" }}
+            </button>
+        {% empty %}
+            <p style="color:#999;">Нет доступных дат. Обратитесь к администратору.</p>
+        {% endfor %}
+    </div>
+
+    {% if selected_date %}
+        <h3 style="margin:24px 0 12px; color:#1a1a2e;">4. Выберите время</h3>
+        {% if slots %}
+            <div class="form-group">
+                <select name="slot">
+                    <option value="">— Выберите время —</option>
+                    {% for slot in slots %}
+                        <option value="{{ slot.id }}">{{ slot.slot_time|time:"H:i" }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        {% else %}
+            <div class="alert alert-error">На эту дату нет свободных слотов.</div>
+        {% endif %}
+    {% endif %}
+
+    <button type="submit" name="action" value="book" class="btn btn-primary btn-full" style="margin-top:24px;">
+        Записаться
+    </button>
+
+</form>
+{% endblock %}

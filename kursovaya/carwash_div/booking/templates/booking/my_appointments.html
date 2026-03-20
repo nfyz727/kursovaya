@@ -1,0 +1,47 @@
+<link rel="stylesheet" href="/static/css/style.css">
+{% extends 'booking/base.html' %}
+
+{% block title %}Мои записи — Автомойка «Див»{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Мои записи</h1>
+    <a href="/booking/" class="btn btn-primary">+ Новая запись</a>
+</div>
+
+{% if appointments %}
+    {% for appt in appointments %}
+        <div class="appointment-card">
+            <div class="appt-header">
+                <div class="appt-date">
+                     {{ appt.slot.slot_date|date:"d.m.Y" }} в {{ appt.slot.slot_time|time:"H:i" }}
+                </div>
+                <span class="badge badge-{{ appt.status }}">{{ appt.get_status_display }}</span>
+            </div>
+
+            <div class="appt-services">
+                {% for item in appt.items.all %}
+                    {{ item.service.name }} — {{ item.price_at_booking }} руб.{% if not forloop.last %}, {% endif %}
+                {% endfor %}
+            </div>
+
+            <div>
+                <span class="appt-total">Итого: {{ appt.total_price }} руб.</span>
+                {% if appt.discount_amount > 0 %}
+                    <span class="appt-discount">Скидка: −{{ appt.discount_amount }} руб.</span>
+                {% endif %}
+                {% if appt.promo_code %}
+                    <span style="font-size:12px; color:#999; margin-left:8px;">
+                        промокод: {{ appt.promo_code.code }}
+                    </span>
+                {% endif %}
+            </div>
+        </div>
+    {% endfor %}
+{% else %}
+    <div class="empty-state">
+        <p>У вас пока нет записей</p>
+        <a href="/booking/" class="btn btn-primary">Записаться на мойку</a>
+    </div>
+{% endif %}
+{% endblock %}

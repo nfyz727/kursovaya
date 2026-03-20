@@ -1,0 +1,30 @@
+<link rel="stylesheet" href="/static/css/style.css">
+{% extends 'booking/base.html' %}
+
+{% block title %}Удалить услугу — Автомойка «Див»{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Удалить услугу</h1>
+
+<div class="form-card" style="max-width:500px; margin:0; text-align:center;">
+    <p style="font-size:16px; margin-bottom:8px;">Вы уверены, что хотите скрыть услугу?</p>
+    <p style="font-size:20px; font-weight:700; color:#e94560; margin-bottom:8px;">{{ service.name }}</p>
+    {% if has_appointments %}
+    <p style="font-size:13px; color:#999; margin-bottom:24px;">
+        Эта услуга уже использовалась в записях клиентов, поэтому она не будет
+        удалена из базы данных — она станет неактивной и перестанет отображаться
+        у клиентов. Записи клиентов сохранятся.
+    </p>
+{% else %}
+    <p style="font-size:13px; color:#999; margin-bottom:24px;">
+        Эта услуга нигде не использовалась, поэтому она будет полностью удалена
+        из базы данных. Это действие нельзя отменить.
+    </p>
+{% endif %}
+    <form method="post" style="display:flex; gap:12px; justify-content:center;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Да, удалить</button>
+        <a href="/manager/services/" class="btn btn-secondary">Отмена</a>
+    </form>
+</div>
+{% endblock %}
